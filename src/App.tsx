@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import classNames from 'classnames'
 
 import logoUrl from '@/assets/sct_logo.png'
 import Legend from '@/components/Legend'
-import Loading from '@/components/Loading'
 import ImageDisplay, { FitMode } from '@/ImageDisplay'
 
 import '@/util/devData'
@@ -16,27 +15,12 @@ function App() {
   const [displayCmdLine, setDisplayCmdLine] = useState<string>()
   const [displaySctVersion, setDisplaySctVersion] = useState<string>()
 
-  const [loading, setLoading] = useState(false)
-
   const [imageFitMode, setImageFitMode] = useState<FitMode>('fit')
   const toggleImageFit = useCallback(() => {
     setImageFitMode((f) => (f === 'fit' ? 'full' : 'fit'))
   }, [])
 
   const toggleShowOverlay = () => setShowOverlay((o) => !o)
-
-  /* Force a render cycle before loading goes away, to force unmounts */
-  useEffect(() => {
-    if (!loading) {
-      return
-    }
-    setLoading(false)
-  }, [loading])
-
-  /* Force unmount of components while loading */
-  if (loading) {
-    return <Loading />
-  }
 
   return (
     <>
