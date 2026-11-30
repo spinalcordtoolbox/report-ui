@@ -31,9 +31,9 @@ function CommandDisplay({ cmdLine }: { cmdLine: string | undefined }) {
     }
 
     return (
-      <span className="mr-1">
-        {withSplits.map((str, i) => (
-          <React.Fragment key={i}>
+      <span key={i} className="mr-1">
+        {withSplits.map((str, j) => (
+          <React.Fragment key={j}>
             <span className={className}>{str}</span>
             <wbr />
           </React.Fragment>
