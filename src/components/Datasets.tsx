@@ -65,15 +65,17 @@ function Datasets({
     [datasets],
   )
 
+  const loading = !isDataLoaded || isTableLoading
+
   const [datasetFirstSelected, setDatasetFirstSelected] = useState(false)
   useEffect(() => {
-    if (datasetFirstSelected || !isDataLoaded) {
+    if (datasetFirstSelected || loading) {
       return
     }
 
     handleSelectRow(datasets?.[0]?.id)
     setDatasetFirstSelected(true)
-  }, [datasets, isDataLoaded, datasetFirstSelected])
+  }, [datasets, loading, datasetFirstSelected])
 
   return (
     <>
@@ -86,7 +88,7 @@ function Datasets({
         onSelectRow={handleSelectRow}
         onToggleImageFit={onToggleImageFit}
         onToggleShowOverlay={onToggleShowOverlay}
-        isLoading={isTableLoading}
+        isLoading={loading}
       />
       <ImportExport
         datasets={datasets}

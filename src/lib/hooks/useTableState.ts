@@ -1,6 +1,6 @@
 import { SetStateAction, useCallback } from 'react'
 import {
-  ColumnDef,
+  AccessorKeyColumnDef,
   ColumnOrderState,
   SortingState,
 } from '@tanstack/react-table'
@@ -14,7 +14,7 @@ import {
 import { useStorage } from '@/lib/hooks/useStorage'
 import { getConstants } from '@/util/constants'
 
-export const defaultColumns: ColumnDef<Dataset>[] = [
+export const defaultColumns: AccessorKeyColumnDef<Dataset>[] = [
   {
     accessorKey: 'date',
     header: 'Date',
@@ -51,12 +51,12 @@ export const defaultColumns: ColumnDef<Dataset>[] = [
   {
     accessorKey: 'rank',
     header: 'Rank',
-    size: 60,
+    size: 40,
   },
   {
     accessorKey: 'qc',
     header: 'QC',
-    size: 60,
+    size: 30,
   },
   { accessorKey: 'position', enableHiding: true },
 ]
