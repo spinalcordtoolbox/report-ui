@@ -7,7 +7,12 @@ import {
   useState,
 } from 'react'
 import classNames from 'classnames'
-import { flexRender, getFilteredRowModel, Updater } from '@tanstack/react-table'
+import {
+  AccessorKeyColumnDef,
+  flexRender,
+  getFilteredRowModel,
+  Updater,
+} from '@tanstack/react-table'
 import {
   ColumnOrderState,
   getCoreRowModel,
@@ -32,6 +37,10 @@ import { defaultColumns, TableStateUpdateFn } from '@/lib/hooks/useTableState'
 import TableBody from './TableBody'
 import { useKeyboardShortcuts } from '@/lib/hooks/useKeyboardShortcuts'
 import { replaceDatasetState } from '@/util/replace'
+import estimateColumnSizing, {
+  DEFAULT_COLUMN_MAX,
+  DEFAULT_COLUMN_MIN,
+} from '@/util/estimateColumnSizing'
 
 export type { TableState } from '@/components/Table/types'
 
@@ -60,7 +69,35 @@ function Table({
 }: PropTypes) {
   const { columnOrder, columnVisibility, rowFilter, sorting } = tableState
 
-  const [columns] = useState([...defaultColumns])
+  const [columns, setColumns] = useState<AccessorKeyColumnDef<Dataset>[]>([
+    ...defaultColumns,
+  ])
+
+  // Inject some calculated default widths into columns based on content.
+  // When isLoading is false, datasets *should* be loaded
+  const [columnDefaultWidthsComputed, setColumnDefaultWidthsComputed] =
+    useState(false)
+  useEffect(() => {
+    if (isLoading || columnDefaultWidthsComputed) return
+
+    const sizing = estimateColumnSizing(columns, datasets, datasets.length)
+    const sizingKeys = Object.keys(sizing)
+
+    setColumns((cs) =>
+      cs.map((column) => {
+        // if a size is already set (e.g., in the defaults), defer to that
+        if (column.size || !sizingKeys.includes(column.accessorKey))
+          return column
+
+        return {
+          ...column,
+          size: sizing[column.accessorKey],
+        }
+      }),
+    )
+
+    setColumnDefaultWidthsComputed(true)
+  }, [columns, datasets, isLoading, columnDefaultWidthsComputed])
 
   const [manualSort, setManualSort] = useState(true)
 
@@ -90,8 +127,8 @@ function Table({
     data: datasets,
     columns,
     defaultColumn: {
-      minSize: 20,
-      maxSize: 400,
+      minSize: DEFAULT_COLUMN_MIN,
+      maxSize: DEFAULT_COLUMN_MAX,
     },
     state: {
       columnVisibility: {
